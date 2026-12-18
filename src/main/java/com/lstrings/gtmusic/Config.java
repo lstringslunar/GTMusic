@@ -1,4 +1,4 @@
-package com.myname.mymodid;
+package com.lstrings.gtmusic;
 
 import java.io.File;
 

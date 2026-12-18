@@ -1,4 +1,4 @@
-package com.myname.mymodid;
+package com.lstrings.gtmusic;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,13 +10,18 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
-@Mod(modid = MyMod.MODID, version = Tags.VERSION, name = "MyMod", acceptedMinecraftVersions = "[1.7.10]")
-public class MyMod {
+@Mod(
+    modid = GTMusicMod.MODID,
+    version = Tags.VERSION,
+    name = "GTMusic",
+    acceptedMinecraftVersions = "[1.7.10]",
+    dependencies = "required-after:gregtech;" + "required-after:modularui2@[2.4.6-1.7.10,)")
+public class GTMusicMod {
 
-    public static final String MODID = "mymodid";
-    public static final Logger LOG = LogManager.getLogger(MODID);
+    public static final String MODID = "gtmusic";
+    public static final Logger GTMUSIC_LOG = LogManager.getLogger(MODID);
 
-    @SidedProxy(clientSide = "com.myname.mymodid.ClientProxy", serverSide = "com.myname.mymodid.CommonProxy")
+    @SidedProxy(clientSide = "com.lstrings.gtmusic.ClientProxy", serverSide = "com.lstrings.gtmusic.CommonProxy")
     public static CommonProxy proxy;
 
     @Mod.EventHandler

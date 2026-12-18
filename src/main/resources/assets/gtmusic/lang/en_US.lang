@@ -1,0 +1,8 @@
+gtmusic.blockmachines.basicmachine.musicplayer.tier.01.name=Basic Music Player
+gtmusic.blockmachines.basicmachine.musicplayer.tier.02.name=Advanced Music Player
+gtmusic.blockmachines.basicmachine.musicplayer.tier.03.name=Advanced Music Player II
+gtmusic.blockmachines.basicmachine.musicplayer.tier.04.name=Advanced Music Player III
+gtmusic.blockmachines.basicmachine.musicplayer.tier.05.name=Advanced Music Player IV
+gtmusic.blockmachines.basicmachine.musicplayer.tooltip.description=For those who refuse to settle for music discs.
+gtmusic.blockmachines.basicmachine.musicplayer.tooltip.range=Range: %s%d blocks
+gtmusic.blockmachines.basicmachine.musicplayer.tooltip.cost=Cost: %s%d EU/t per subchunk loaded
