@@ -548,8 +548,6 @@ public class MTEMusicPlayer extends MTEBasicMachine {
 
         if (!consumedEU) {
             if (playing) {
-                // V2 behaviour: retain the track, but restart it from the beginning
-                // when power returns.
                 playing = false;
                 playbackPositionMillis = 0L;
                 playbackStartedAtMillis = 0L;

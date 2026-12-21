@@ -1,4 +1,3 @@
-
 package com.lstrings.gtmusic.client.audio;
 
 import static com.lstrings.gtmusic.GTMusicMod.GTMUSIC_LOG;
@@ -49,20 +48,14 @@ public final class CoverTextures {
 
     private CoverTextures() {}
 
-    /**
-     * @return cover drawable for the specified track hash.
-     *         Fallbacks while loading or if no readable cover exists.
-     */
     public static IDrawable get(String trackHash, IDrawable fallback) {
 
         if (trackHash == null || trackHash.isEmpty()) {
             return fallback;
         }
 
-        // Reuse the track's cached cover entry.
         Cover cover = COVERS.computeIfAbsent(trackHash, CoverTextures::load);
 
-        // Upload the image only once, on the client thread.
         if (cover.texture == null && cover.image.isDone()) {
 
             BufferedImage image = cover.image.join();
@@ -78,7 +71,6 @@ public final class CoverTextures {
 
                 cover.texture = new DynamicCoverDrawable(cover.dynamicTexture);
 
-                // Release decoded pixels after uploading.
                 cover.image = CompletableFuture.completedFuture(null);
             }
         }
@@ -86,9 +78,6 @@ public final class CoverTextures {
         return cover.texture != null ? cover.texture : fallback;
     }
 
-    /**
-     * Draws a DynamicTexture directly through its OpenGL texture ID.
-     */
     private static final class DynamicCoverDrawable implements IDrawable {
 
         private final DynamicTexture texture;
@@ -127,11 +116,6 @@ public final class CoverTextures {
         }
     }
 
-    /**
-     * Clears both caches and deletes each unique GPU texture once.
-     * <p>
-     * Must be called from the Minecraft client thread.
-     */
     public static void clear() {
 
         Minecraft mc = Minecraft.getMinecraft();
@@ -149,10 +133,6 @@ public final class CoverTextures {
         COVERS.clear();
     }
 
-    /**
-     * Resolves a track's cover path and reuses an existing path entry
-     * whenever another track already references the same file.
-     */
     private static Cover load(String trackHash) {
 
         MusicLibrary library = MusicLibrary.getInstance();
@@ -172,9 +152,6 @@ public final class CoverTextures {
         return PATH_COVERS.computeIfAbsent(normalizedPath, CoverTextures::loadPath);
     }
 
-    /**
-     * Starts asynchronous decoding for one unique cover file.
-     */
     private static Cover loadPath(Path path) {
 
         Cover cover = new Cover();
@@ -184,10 +161,6 @@ public final class CoverTextures {
         return cover;
     }
 
-    /**
-     * Reads an image and fits it into a SIZE x SIZE square,
-     * preserving its aspect ratio.
-     */
     private static BufferedImage read(Path path) {
 
         try {

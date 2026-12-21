@@ -44,7 +44,6 @@ public final class Mp3Codec implements ICodec {
             initialized = true;
             endOfStream = false;
 
-            // Decode the first frame to establish the audio format.
             pendingPcm = readFrame();
 
             if (pendingPcm == null || audioFormat == null) {
@@ -127,10 +126,6 @@ public final class Mp3Codec implements ICodec {
         return new SoundBuffer(output.toByteArray(), audioFormat);
     }
 
-    /**
-     * Returns the pending first frame if available.
-     * Otherwise, decodes the next frame from the stream.
-     */
     private byte[] nextFrame() throws JavaLayerException {
         if (pendingPcm != null) {
             byte[] pcm = pendingPcm;
@@ -184,7 +179,6 @@ public final class Mp3Codec implements ICodec {
             for (int i = 0; i < sampleCount; i++) {
                 short sample = samples[i];
 
-                // Signed 16-bit little-endian PCM.
                 pcm[i * 2] = (byte) sample;
                 pcm[i * 2 + 1] = (byte) (sample >> 8);
             }

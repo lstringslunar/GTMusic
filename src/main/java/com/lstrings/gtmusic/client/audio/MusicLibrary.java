@@ -105,12 +105,6 @@ public final class MusicLibrary {
      * Initializes the library on first use.
      */
     public synchronized void initialize() throws IOException {
-        // if (initialized) {
-        // getTracks();
-        // } else {
-        // rescan();
-        // }
-
         if (initialized) {
             return;
         }
@@ -168,11 +162,6 @@ public final class MusicLibrary {
         getTracks();
     }
 
-    /**
-     * Recursively discovers supported audio files.
-     * <p>
-     * Files are sorted by normalized relative path.
-     */
     private List<Path> scanMusicFiles() throws IOException {
         List<Path> files = new ArrayList<>();
 
@@ -218,10 +207,6 @@ public final class MusicLibrary {
                 .forEach(metadataFiles::add);
         }
 
-        /*
-         * metadata.json is explicitly first.
-         * All remaining files are sorted alphabetically.
-         */
         metadataFiles.sort((a, b) -> {
             String nameA = a.getFileName()
                 .toString();
@@ -350,11 +335,6 @@ public final class MusicLibrary {
         return metadata;
     }
 
-    /**
-     * Creates metadata derived from the current file path and filesystem.
-     * <p>
-     * The hash and duration are calculated separately.
-     */
     private MusicMetadata createBasicMetadata(Path file, String relativePath, long fileSize, long lastModified) {
         MusicMetadata metadata = new MusicMetadata();
 
@@ -381,11 +361,6 @@ public final class MusicLibrary {
         return metadata;
     }
 
-    /**
-     * Fills missing metadata fields.
-     * <p>
-     * This is primarily used when loading older metadata files.
-     */
     private void fillMissingMetadata(MusicMetadata metadata, Path file) {
         Path relative = musicDirectory.relativize(file);
 
@@ -409,9 +384,6 @@ public final class MusicLibrary {
         }
     }
 
-    /**
-     * Calculates audio duration using the registered codec system.
-     */
     private long calculateDuration(Path file) {
         try {
             return Utils.getDurationMillis(file.toFile());
@@ -460,9 +432,6 @@ public final class MusicLibrary {
         return null;
     }
 
-    /**
-     * Calculates the SHA-256 hash of a file.
-     */
     private String calculateSha256(Path file) throws IOException {
         final MessageDigest digest;
 
@@ -499,9 +468,6 @@ public final class MusicLibrary {
         return new String(hex);
     }
 
-    /**
-     * Writes the generated metadata.json file.
-     */
     private void writeMetadataFile(Map<String, MusicMetadata> tracks) throws IOException {
 
         Path destination = musicDirectory.resolve(METADATA_FILE);
@@ -540,9 +506,6 @@ public final class MusicLibrary {
         return Collections.unmodifiableList(result);
     }
 
-    /**
-     * Looks up a track by SHA-256 hash.
-     */
     public synchronized MusicMetadata getTrackByHash(String hash) {
         String normalizedHash = normalizeHash(hash);
 
@@ -555,33 +518,20 @@ public final class MusicLibrary {
         return metadata == null ? null : copyMetadata(metadata);
     }
 
-    /**
-     * Resolves a track's relative file path to an existing local file.
-     */
     public Path resolveTrackFile(MusicMetadata metadata) {
         return metadata == null ? null : resolveExistingFile(metadata.file);
     }
 
-    /**
-     * Resolves a track directly by its hash.
-     */
     public Path resolveTrackFile(String hash) {
         MusicMetadata metadata = getTrackByHash(hash);
 
         return resolveTrackFile(metadata);
     }
 
-    /**
-     * Resolves a track's optional cover path.
-     */
     public Path resolveCoverFile(MusicMetadata metadata) {
         return metadata == null ? null : resolveExistingFile(metadata.cover);
     }
 
-    /**
-     * Resolves a relative path to an existing regular file inside
-     * the music directory.
-     */
     private Path resolveExistingFile(String value) {
         String relative = normalizeRelativePath(value);
 
@@ -599,9 +549,6 @@ public final class MusicLibrary {
         return resolved;
     }
 
-    /**
-     * Resolves a relative path to a supported audio file.
-     */
     private Path resolveAudioFile(String value) {
         Path resolved = resolveExistingFile(value);
 
@@ -612,17 +559,6 @@ public final class MusicLibrary {
         return resolved;
     }
 
-    public Path getMusicDirectory() {
-        return musicDirectory;
-    }
-
-    public synchronized boolean isInitialized() {
-        return initialized;
-    }
-
-    /**
-     * Checks whether a file is supported by the registered codec registry.
-     */
     private boolean isSupportedAudioFile(Path path) {
         String filename = path.getFileName()
             .toString();
@@ -638,19 +574,11 @@ public final class MusicLibrary {
         return UniversalCodec.supportsExtension(extension);
     }
 
-    /**
-     * Normalizes a relative path to use forward slashes.
-     */
     private String normalizePath(Path path) {
         return path.toString()
             .replace('\\', '/');
     }
 
-    /**
-     * Validates and normalizes a relative metadata path.
-     * <p>
-     * Absolute paths and paths escaping the music directory are rejected.
-     */
     private String normalizeRelativePath(String value) {
         try {
             Path path = Paths.get(
@@ -687,9 +615,6 @@ public final class MusicLibrary {
             .isEmpty();
     }
 
-    /**
-     * Creates a defensive copy of track metadata.
-     */
     private MusicMetadata copyMetadata(MusicMetadata source) {
         MusicMetadata copy = new MusicMetadata();
 

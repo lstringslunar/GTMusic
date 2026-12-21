@@ -31,7 +31,7 @@ public final class UniversalCodec implements ICodec {
         ICodec create();
     }
 
-    // Actual extension and codec.
+    // Actual extension and codec
     private static final Map<String, CodecFactory> CODECS = new HashMap<>();
 
     // GTMusic private extension. Exposed to SoundSystem, does not override existing ones
@@ -55,14 +55,14 @@ public final class UniversalCodec implements ICodec {
         thread.setDaemon(true);
         return thread;
     });
-    private String adoptedToken;
-    private boolean downmix; // stereo to mono; OpenAL only positions mono sources
 
-    /** Opens and seeks a decoder off the game and SoundSystem threads. */
+    private String adoptedToken;
+    private boolean downmix;
+
     public static CompletableFuture<UniversalCodec> prepare(URL url) {
         return CompletableFuture.supplyAsync(() -> {
             UniversalCodec codec = new UniversalCodec();
-            codec.reverseByteOrder(true); // LWJGL asks for this; must be set before decoding
+            codec.reverseByteOrder(true);
             if (!codec.initialize(url)) {
                 throw new IllegalStateException("Could not prepare decoder for " + url);
             }
@@ -70,7 +70,6 @@ public final class UniversalCodec implements ICodec {
         }, PREPARER);
     }
 
-    /** Parks a prepared decoder until SoundSystem asks for it by token. */
     public static String stage(UniversalCodec prepared) {
         String token = UUID.randomUUID()
             .toString();
@@ -94,23 +93,11 @@ public final class UniversalCodec implements ICodec {
             factory);
     }
 
-    /*
-     * Old method, could be overridden by other mods.
-     * public static synchronized void register() throws Exception {
-     * for (String extension : CODECS.keySet()) {
-     * SoundSystemConfig.setCodec(extension, UniversalCodec.class);
-     * }
-     */
-
     public static synchronized void register() throws Exception {
         for (String extension : GTMUSIC_EXTENSIONS) {
             SoundSystemConfig.setCodec(extension, UniversalCodec.class);
         }
     }
-
-    // public static synchronized Set<String> getSupportedExtensions() {
-    // return Collections.unmodifiableSet(new HashSet<>(CODECS.keySet()));
-    // }
 
     public static synchronized boolean supportsExtension(String extension) {
         if (extension == null) {
@@ -137,7 +124,6 @@ public final class UniversalCodec implements ICodec {
 
         String token = query.substring(TOKEN_PREFIX.length());
 
-        // SoundSystem initializes a streaming codec twice (play, then preLoad).
         if (token.equals(adoptedToken) && delegate != null) {
             return true;
         }
@@ -232,7 +218,6 @@ public final class UniversalCodec implements ICodec {
             format.isBigEndian());
     }
 
-    /** Averages left and right of 16-bit stereo PCM. Other formats pass through unchanged. */
     private SoundBuffer toOutput(SoundBuffer buffer) {
         if (!downmix || buffer == null || buffer.audioData == null || !canDownmix(buffer.audioFormat)) {
             return buffer;
@@ -280,11 +265,6 @@ public final class UniversalCodec implements ICodec {
         return 0;
     }
 
-    /**
-     * Removes the seek query parameter before passing the URL to the
-     * underlying codec. In particular, file URLs cannot be opened with
-     * an appended query string.
-     */
     private URL stripQuery(URL url) throws Exception {
         URI uri = url.toURI();
 
@@ -295,11 +275,6 @@ public final class UniversalCodec implements ICodec {
         return new URI(uri.getScheme(), uri.getAuthority(), uri.getPath(), null, uri.getFragment()).toURL();
     }
 
-    /**
-     * Decodes and discards PCM until the requested position is reached.
-     * The buffer containing the target position is retained, with its
-     * leading bytes removed.
-     */
     private boolean seekTo(long positionMillis) {
         long remainingBytes = -1L;
 

@@ -171,10 +171,8 @@ public final class MusicPlayerAudioController {
                 return;
             }
 
-            // The source disappeared, or playback otherwise stopped.
             unloadPlayer(source);
 
-            // Preparation now fails after play() returns; don't retry it every tick.
             if (state == AudioPlayer.State.ERROR) {
                 source.failedGeneration = source.playbackGeneration;
                 source.failedHash = source.trackHash;
@@ -182,7 +180,6 @@ public final class MusicPlayerAudioController {
             }
         }
 
-        // Do not retry a missing or undecodable track every tick.
         if (source.failedGeneration == source.playbackGeneration && source.failedHash.equals(source.trackHash)) {
             return;
         }

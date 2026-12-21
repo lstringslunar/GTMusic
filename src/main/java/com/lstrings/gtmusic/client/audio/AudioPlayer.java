@@ -57,10 +57,6 @@ public final class AudioPlayer {
     private long prepareStartNanos;
     private long lastPrepareMillis;
 
-    /**
-     * Logical position at which the current SoundSystem source began.
-     * SoundSystem's millisecondsPlayed() is relative to the recreated source.
-     */
     private long sourcePositionOffsetMillis;
 
     public AudioPlayer(SoundSystem soundSystem, String sourceName) {
@@ -141,7 +137,6 @@ public final class AudioPlayer {
             return;
         }
 
-        // A new streaming source always starts at the beginning.
         if (state == State.STOPPED || state == State.ERROR) {
             positionMillis = 0;
         }
@@ -181,10 +176,6 @@ public final class AudioPlayer {
         refreshState();
         return state == State.PLAYING;
     }
-
-    // public synchronized boolean isPaused() {
-    // return state == State.PAUSED;
-    // }
 
     public synchronized State getState() {
         refreshState();
@@ -226,7 +217,6 @@ public final class AudioPlayer {
         if (wasPlaying) {
             startSource();
         } else {
-            // A paused player becomes READY; play() then starts from the new position.
             state = wasStopped ? State.STOPPED : State.READY;
         }
     }
@@ -293,7 +283,6 @@ public final class AudioPlayer {
         }
 
         try {
-            // Aim ahead by the last preparation time, so the audio does not start late.
             if (positionMillis > 0) {
                 positionMillis += lastPrepareMillis;
 
@@ -326,7 +315,6 @@ public final class AudioPlayer {
         }
     }
 
-    /** Polled from getState(); creates the source once the decoder is ready. */
     private void finishStart() {
         if (state != State.SEEKING || pendingCodec == null || !pendingCodec.isDone()) {
             return;
@@ -347,8 +335,6 @@ public final class AudioPlayer {
 
             sourcePositionOffsetMillis = positionMillis;
 
-            // The URL identifies the actual file.
-            // The extension swap tells the SoundSystemConfig to use UniversalCodec.
             soundSystem.newStreamingSource(
                 priority,
                 sourceName,
@@ -379,7 +365,6 @@ public final class AudioPlayer {
 
     private synchronized void stopSource() {
         if (pendingCodec != null) {
-            // Close the decoder whenever it finishes; nobody will use it.
             pendingCodec.thenAccept(UniversalCodec::cleanup);
             pendingCodec = null;
         }
@@ -388,7 +373,6 @@ public final class AudioPlayer {
             return;
         }
 
-        // Invalidate locally before queuing SoundSystem cleanup.
         sourceCreated = false;
         sourceStartNanos = 0;
         lastPositionUpdateNanos = 0;
@@ -412,7 +396,6 @@ public final class AudioPlayer {
         float nativePosition;
 
         try {
-            // Returns false, without logging, if the source doesn't exist yet.
             if (!soundSystem.playing(sourceName)) {
                 return;
             }
@@ -488,10 +471,6 @@ public final class AudioPlayer {
 
     private static float clamp(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
-    }
-
-    public String getSourceName() {
-        return sourceName;
     }
 
     private static String getCodecFilename(File file) {
