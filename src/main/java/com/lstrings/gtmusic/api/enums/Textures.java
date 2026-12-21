@@ -39,8 +39,9 @@ public class Textures {
     public static final UITexture PROGRESSBAR = createFullImage("PROGRESSBAR");
     public static final UITexture COVER_EMPTY = createFullImage("COVER_EMPTY");
 
-    public static final UITexture BACKGROUND_GRAY0 = createFullImage("BACKGROUND_GRAY0");
-    public static final UITexture BACKGROUND_GRAY1 = createFullImage("BACKGROUND_GRAY1");
+    public static final UITexture BACKGROUND_TRACK0 = createFullImage("BACKGROUND_TRACK0");
+    public static final UITexture BACKGROUND_TRACK1 = createFullImage("BACKGROUND_TRACK1");
+    public static final UITexture BACKGROUND_TRACK2 = createFullImage("BACKGROUND_TRACK2");
 
     private static UITexture createFullImage(String path) {
         return fullImage("gtmusic", "gui/" + path, ColorType.DEFAULT);

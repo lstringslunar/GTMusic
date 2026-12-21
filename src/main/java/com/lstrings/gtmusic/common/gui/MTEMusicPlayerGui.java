@@ -12,16 +12,20 @@ import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.DynamicDrawable;
+import com.cleanroommc.modularui.drawable.Stencil;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.utils.Color;
 import com.cleanroommc.modularui.value.BoolValue;
+import com.cleanroommc.modularui.value.StringValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.ParentWidget;
 import com.cleanroommc.modularui.widget.Widget;
+import com.cleanroommc.modularui.widget.scroll.VerticalScrollData;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.ProgressWidget;
@@ -30,6 +34,7 @@ import com.cleanroommc.modularui.widgets.SliderWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.ToggleButton;
 import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.lstrings.gtmusic.api.enums.Textures;
 import com.lstrings.gtmusic.client.audio.CoverTextures;
 import com.lstrings.gtmusic.client.audio.MusicLibrary;
@@ -277,12 +282,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
 
         // Initialize the local library before resolving selected tracks.
         Widget<?> availableList = createAvailableTrackList(syncManager);
+        Widget<?> selectedList = createSelectedTrackList();
 
-        ListWidget<IWidget, ?> selectedList = new ListWidget<>().full()
-            .padding(0)
-            .background(Textures.BACKGROUND_GRAY0);
-
-        selectedTrackList = selectedList;
         populateSelectedTrackList();
 
         return new ModularPanel("playlistPanel") {
@@ -292,32 +293,42 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                 return false;
             }
         }.relative(panel)
-            .width(180)
+            .width(176)
             .coverChildrenHeight()
             .rightRel(1F)
             .top(-15)
-            .padding(3)
+            .padding(7, 7, 4, 7)
             .child(
                 Flow.col()
                     .fullWidth()
                     .coverChildrenHeight()
-                    .padding(3)
-                    .childPadding(3)
-                    .child(
-                        new TextWidget<>("Selected Tracks").leftRel(0F)
-                            .scale(TEXT_SCALE_MEDIUM))
+                    .childPadding(2)
                     .child(
                         new ParentWidget<>().fullWidth()
-                            .height(75)
+                            .height(10)
+                            .child(
+                                new TextWidget<>("Selected Tracks").fullHeight()
+                                    .left(3)
+                                    .scale(TEXT_SCALE_MEDIUM)
+                                    .textAlign(Alignment.BottomLeft))
+                            .child(createSearchTextField()))
+                    .child(
+                        new ParentWidget<>().fullWidth()
+                            .height(77)
                             .padding(1)
                             .background(GTGuiTextures.SLOT_ITEM_STANDARD)
                             .child(selectedList))
                     .child(
-                        new TextWidget<>("Available Tracks").leftRel(0F)
-                            .scale(TEXT_SCALE_MEDIUM))
+                        new ParentWidget<>().fullWidth()
+                            .height(10)
+                            .child(
+                                new TextWidget<>("Available Tracks").fullHeight()
+                                    .left(3)
+                                    .scale(TEXT_SCALE_MEDIUM)
+                                    .textAlign(Alignment.BottomLeft)))
                     .child(
                         new ParentWidget<>().fullWidth()
-                            .height(75)
+                            .height(77)
                             .padding(1)
                             .background(GTGuiTextures.SLOT_ITEM_STANDARD)
                             .child(availableList))
@@ -376,6 +387,37 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
         });
     }
 
+    private TextFieldWidget createSearchTextField() {
+
+        return new TextFieldWidget() {
+
+            // These overrides disable scroll bar.
+            @Override
+            public void beforeResize(boolean onOpen) {
+                super.beforeResize(onOpen);
+
+                // Revert applyAdditionalOffset()
+                getScrollArea().getScrollPadding()
+                    .scrollPaddingAll(0);
+            }
+
+            @Override
+            public void postDraw(ModularGuiContext context, boolean transformed) {
+                if (!transformed) {
+                    Stencil.remove();
+
+                    // Skip drawScrollbar() and drawScrollShadow()
+                }
+            }
+        }.size(64, 10)
+            .rightRel(0F)
+            .bottomRel(0F)
+            .setScale(TEXT_SCALE_MEDIUM)
+            .hintText("Search track")
+            .value(new StringValue(""))
+            .setMaxLength(64);
+    }
+
     private ButtonWidget<?> createTrackButton(int index, String title, String artist, long durationMillis,
         Runnable onClick) {
 
@@ -383,34 +425,47 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
 
         return new ButtonWidget<>().fullWidth()
             .height(15)
+            .leftRel(0F)
             .disableThemeBackground(true)
             .disableHoverThemeBackground(true)
-            .background(Textures.BACKGROUND_GRAY0)
-            .hoverBackground(Textures.BACKGROUND_GRAY1)
+            .background(Textures.BACKGROUND_TRACK0)
+            .hoverBackground(Textures.BACKGROUND_TRACK1)
             .child(
                 Flow.row()
                     .full()
-                    .padding(0, 3, 0, 0)
-                    .childPadding(6)
+                    .childPadding(3)
                     .child(
-                        new TextWidget<>(Integer.toString(index)).width(15)
+                        new TextWidget<>(Integer.toString(index)).size(17)
                             .scale(TEXT_SCALE_MEDIUM)
                             .textAlign(Alignment.Center)
-                            .color(Color.rgb(255, 255, 255)))
+                            .color(Color.WHITE.main))
                     .child(
-                        new ScrollingTextWidget(IKey.str(trackName)).expanded()
+                        new ScrollingTextWidget(IKey.str(trackName)).width(100)
                             .fullHeight()
                             .scale(TEXT_SCALE_MEDIUM)
-                            .color(Color.rgb(255, 255, 255)))
+                            .textAlign(Alignment.CenterLeft)
+                            .color(Color.WHITE.main))
                     .child(
                         new TextWidget<>(formatTrackDuration(durationMillis)).width(30)
+                            .fullHeight()
                             .scale(TEXT_SCALE_MEDIUM)
                             .textAlign(Alignment.CenterRight)
-                            .color(Color.rgb(255, 255, 255))))
+                            .color(Color.WHITE.main)))
             .onMousePressed(mouseButton -> {
                 onClick.run();
                 return true;
             });
+    }
+
+    private Widget<?> createSelectedTrackList() {
+        ListWidget<IWidget, ?> list = new ListWidget<>().full()
+            .padding(0)
+            .background(Textures.BACKGROUND_TRACK0)
+            .scrollDirection(new VerticalScrollData().texture(Textures.BACKGROUND_TRACK2));
+
+        selectedTrackList = list;
+
+        return list;
     }
 
     private void refreshSelectedTrackList() {
@@ -458,7 +513,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
     private Widget<?> createAvailableTrackList(PanelSyncManager syncManager) {
         ListWidget<IWidget, ?> list = new ListWidget<>().full()
             .padding(0)
-            .background(Textures.BACKGROUND_GRAY0);
+            .background(Textures.BACKGROUND_TRACK0)
+            .scrollDirection(new VerticalScrollData().texture(Textures.BACKGROUND_TRACK2));
 
         availableTrackList = list;
 
@@ -582,8 +638,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             .height(15)
             .disableThemeBackground(true)
             .disableHoverThemeBackground(true)
-            .background(Textures.BACKGROUND_GRAY0)
-            .hoverBackground(Textures.BACKGROUND_GRAY1)
+            .background(Textures.BACKGROUND_TRACK0)
+            .hoverBackground(Textures.BACKGROUND_TRACK1)
             .child(
                 new TextWidget<>("Refresh Library").center()
                     .scale(TEXT_SCALE_MEDIUM)
@@ -616,17 +672,14 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                 return false;
             }
         }.relative(panel)
-            .width(120)
-            .coverChildrenHeight()
+            .coverChildren()
             .leftRel(1F)
-            .top(0)
-            .padding(3)
+            .topRel(0F)
+            .padding(7)
             .child(
                 Flow.col()
-                    .fullWidth()
-                    .coverChildrenHeight()
-                    .padding(3)
-                    .childPadding(3)
+                    .coverChildren()
+                    .childPadding(2)
                     .child(
                         new TextWidget<>("Volume").leftRel(0F)
                             .scale(TEXT_SCALE_MEDIUM))
@@ -647,18 +700,15 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             value -> machine.setVolume(value / 100.0D)).allowC2S();
 
         return Flow.row()
-            .fullWidth()
+            .coverChildrenWidth()
             .height(15)
-            .padding(1, 0)
             .childPadding(3)
             .child(
                 new Widget<>().size(16)
                     .verticalCenter()
-                    // .bottomRel(0F)
                     .overlay(Textures.BUTTON_VOLUME))
             .child(
-                new ParentWidget<>().expanded()
-                    .height(3)
+                new ParentWidget<>().size(54, 3)
                     .verticalCenter()
                     .background(GTGuiTextures.SLOT_ITEM_STANDARD)
                     .child(
@@ -673,7 +723,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .value(volumeValue)))
             .child(
                 new TextWidget<>(IKey.dynamic(() -> Integer.toString((int) Math.round(volumeValue.getDoubleValue()))))
-                    .width(24)
+                    .width(20)
                     .verticalCenter()
                     .textAlign(Alignment.Center));
     }
@@ -682,7 +732,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
         BooleanSyncValue spatialValue = new BooleanSyncValue(machine::isSpatial, machine::setSpatial).allowC2S();
 
         return Flow.row()
-            .fullWidth()
+            .coverChildrenWidth()
             .height(SLOT_SIZE)
             .child(
                 new ToggleButton().padding(1)
@@ -694,8 +744,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
         int maxRange = machine.getMaxRangeOffset();
 
         return Flow.col()
-            .fullWidth()
-            .coverChildrenHeight()
+            .coverChildren()
             .child(createRangeRow("X-", machine::getRangeXNegative, machine::setRangeXNegative, maxRange))
             .child(createRangeRow("X+", machine::getRangeXPositive, machine::setRangeXPositive, maxRange))
             .child(createRangeRow("Y-", machine::getRangeYNegative, machine::setRangeYNegative, maxRange))
@@ -710,16 +759,15 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             value -> setter.accept((int) Math.round(value))).allowC2S();
 
         return Flow.row()
-            .fullWidth()
+            .coverChildrenWidth()
             .height(15)
             .childPadding(3)
             .child(
-                new TextWidget<>(label).width(17)
+                new TextWidget<>(label).width(16)
                     .verticalCenter()
                     .textAlign(Alignment.Center))
             .child(
-                new ParentWidget<>().expanded()
-                    .height(3)
+                new ParentWidget<>().size(54, 3)
                     .verticalCenter()
                     .background(GTGuiTextures.SLOT_ITEM_STANDARD)
                     .child(
@@ -727,6 +775,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .height(10)
                             .verticalCenter()
                             .sliderSize(4, 10)
+                            .sliderTexture(GTGuiTextures.BUTTON_STANDARD)
                             .bounds(0, maxRange)
                             .stopper(1)
                             .stopperTexture(null)
@@ -734,7 +783,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .value(rangeValue)))
             .child(
                 new TextWidget<>(IKey.dynamic(() -> Integer.toString((int) Math.round(rangeValue.getDoubleValue()))))
-                    .width(25)
+                    .width(20)
                     .verticalCenter()
                     .textAlign(Alignment.Center));
     }
