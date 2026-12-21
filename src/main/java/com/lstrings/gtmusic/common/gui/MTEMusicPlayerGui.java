@@ -5,6 +5,8 @@ import static com.lstrings.gtmusic.GTMusicMod.GTMUSIC_LOG;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
@@ -54,8 +56,11 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
     private ListWidget<IWidget, ?> selectedTrackList;
     private ListWidget<IWidget, ?> availableTrackList;
 
+    private String search = "";
+
     private static final float TEXT_SCALE_SMALL = 0.5F;
     private static final float TEXT_SCALE_MEDIUM = 0.75F;
+    private static final float TEXT_SCALE_LARGE = 0.875F;
 
     public MTEMusicPlayerGui(MTEMusicPlayer machine, BasicUIProperties properties) {
         super(machine, properties);
@@ -260,8 +265,10 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
     }
 
     private ToggleButton createSettingsButton(ModularPanel panel, PanelSyncManager syncManager) {
-        IPanelHandler settingsPanel = syncManager
-            .syncedPanel("settingsPanel", true, (panelSyncManager, iPanelHandler) -> createSettingsPanel(panel));
+        IPanelHandler settingsPanel = syncManager.syncedPanel(
+            "settingsPanel",
+            true,
+            (panelSyncManager, iPanelHandler) -> createSettingsPanel(panel, syncManager));
 
         return new ToggleButton().padding(1)
             .overlay(Textures.BUTTON_SETTINGS)
@@ -297,7 +304,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             .coverChildrenHeight()
             .rightRel(1F)
             .top(-15)
-            .padding(7, 7, 4, 7)
+            .padding(7)
             .child(
                 Flow.col()
                     .fullWidth()
@@ -310,8 +317,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                                 new TextWidget<>("Selected Tracks").fullHeight()
                                     .left(3)
                                     .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.BottomLeft))
-                            .child(createSearchTextField()))
+                                    .textAlign(Alignment.CenterLeft)))
                     .child(
                         new ParentWidget<>().fullWidth()
                             .height(77)
@@ -325,14 +331,16 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                                 new TextWidget<>("Available Tracks").fullHeight()
                                     .left(3)
                                     .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.BottomLeft)))
+                                    .textAlign(Alignment.CenterLeft))
+                            .child(createSearchTextField()))
                     .child(
                         new ParentWidget<>().fullWidth()
                             .height(77)
                             .padding(1)
                             .background(GTGuiTextures.SLOT_ITEM_STANDARD)
                             .child(availableList))
-                    .child(createRefreshLibraryButton(syncManager)));
+            // .child(createRefreshLibraryButton(syncManager))
+            );
     }
 
     private void registerPlaylistSync(PanelSyncManager syncManager) {
@@ -388,7 +396,6 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
     }
 
     private TextFieldWidget createSearchTextField() {
-
         return new TextFieldWidget() {
 
             // These overrides disable scroll bar.
@@ -413,8 +420,14 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             .rightRel(0F)
             .bottomRel(0F)
             .setScale(TEXT_SCALE_MEDIUM)
+            .paddingBottom(1)
+            .setTextAlignment(Alignment.BottomLeft)
             .hintText("Search track")
-            .value(new StringValue(""))
+            .value(new StringValue.Dynamic(() -> search, value -> {
+                search = value;
+                refreshAvailableTrackList();
+            }))
+            .autoUpdateOnChange(true)
             .setMaxLength(64);
     }
 
@@ -545,10 +558,9 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             .scrollTo(availableTrackList.getScrollArea(), 0);
 
         availableTrackList.removeAll();
-
         populateAvailableTrackList();
 
-        refreshSelectedTrackList();
+        // refreshSelectedTrackList();
     }
 
     private void populateAvailableTrackList() {
@@ -566,15 +578,36 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             return;
         }
 
-        for (int i = 0; i < tracks.size(); i++) {
-            MusicMetadata metadata = tracks.get(i);
+        String query = search.trim()
+            .toLowerCase(Locale.ROOT);
+        String[] searchTerms = query.isEmpty() ? new String[0] : query.split("\\s+");
+        int displayIndex = 0;
 
+        for (MusicMetadata metadata : tracks) {
             String title = hasText(metadata.title) ? metadata.title : "Unknown Title";
             String artist = hasText(metadata.artist) ? metadata.artist : "Unknown Artist";
 
+            String normalizedTitle = title.toLowerCase(Locale.ROOT);
+            String normalizedArtist = artist.toLowerCase(Locale.ROOT);
+
+            boolean matches = true;
+
+            for (String term : searchTerms) {
+                if (!normalizedTitle.contains(term) && !normalizedArtist.contains(term)) {
+                    matches = false;
+                    break;
+                }
+            }
+
+            if (!matches) {
+                continue;
+            }
+
+            displayIndex++;
+
             availableTrackList.child(
                 createTrackButton(
-                    i + 1,
+                    displayIndex,
                     title,
                     artist,
                     metadata.durationMillis,
@@ -633,38 +666,30 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             .isEmpty();
     }
 
-    private ButtonWidget<?> createRefreshLibraryButton(PanelSyncManager syncManager) {
-        return new ButtonWidget<>().fullWidth()
-            .height(15)
-            .disableThemeBackground(true)
-            .disableHoverThemeBackground(true)
-            .background(Textures.BACKGROUND_TRACK0)
-            .hoverBackground(Textures.BACKGROUND_TRACK1)
-            .child(
-                new TextWidget<>("Refresh Library").center()
-                    .scale(TEXT_SCALE_MEDIUM)
-                    .color(Color.rgb(255, 255, 255)))
-            .onMousePressed(mouseButton -> {
-                if (!syncManager.isClient()) {
-                    return true;
-                }
+    private ToggleButton createRefreshLibraryButton(PanelSyncManager syncManager) {
+        AtomicBoolean success = new AtomicBoolean(false);
 
-                try {
-                    MusicLibrary.getInstance()
-                        .rescan();
-                    CoverTextures.clear();
-                    refreshAvailableTrackList();
-                } catch (IOException e) {
-                    GTMUSIC_LOG.error("Failed to refresh local music library", e);
-                }
-
-                return true;
-            });
+        return new BusyToggleButton(syncManager::isClient, () -> {
+            try {
+                MusicLibrary.getInstance()
+                    .rescan();
+                success.set(true);
+            } catch (IOException e) {
+                success.set(false);
+                GTMUSIC_LOG.error("Failed to refresh local music library", e);
+            }
+        }, () -> {
+            if (!success.get()) return;
+            CoverTextures.clear();
+            refreshAvailableTrackList();
+            refreshSelectedTrackList();
+        }).addTooltip(false, "Refresh Library")
+            .addTooltip(true, "Refreshing...");
     }
 
     // -------------------------------------------------------- Settings Panel
 
-    private ModularPanel createSettingsPanel(ModularPanel panel) {
+    private ModularPanel createSettingsPanel(ModularPanel panel, PanelSyncManager syncManager) {
         return new ModularPanel("settingsPanel") {
 
             @Override
@@ -689,9 +714,9 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .scale(TEXT_SCALE_MEDIUM))
                     .child(createRangeSettings())
                     .child(
-                        new TextWidget<>("Spatial Sound").leftRel(0F)
+                        new TextWidget<>("Misc.").leftRel(0F)
                             .scale(TEXT_SCALE_MEDIUM))
-                    .child(createSpatialSoundSettings()));
+                    .child(createMiscellaneousSettings(syncManager)));
     }
 
     private Flow createVolumeSettings() {
@@ -728,16 +753,20 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                     .textAlign(Alignment.Center));
     }
 
-    private Flow createSpatialSoundSettings() {
+    private Flow createMiscellaneousSettings(PanelSyncManager syncManager) {
         BooleanSyncValue spatialValue = new BooleanSyncValue(machine::isSpatial, machine::setSpatial).allowC2S();
 
         return Flow.row()
-            .coverChildrenWidth()
+            .fullWidth()
             .height(SLOT_SIZE)
+            .childPadding(2)
             .child(
                 new ToggleButton().padding(1)
                     .overlay(Textures.BUTTON_3D)
-                    .value(spatialValue));
+                    .value(spatialValue)
+                    .addTooltip(false, "Enable Spatial Sound")
+                    .addTooltip(true, "Disable Spatial Sound"))
+            .child(createRefreshLibraryButton(syncManager));
     }
 
     private Flow createRangeSettings() {
