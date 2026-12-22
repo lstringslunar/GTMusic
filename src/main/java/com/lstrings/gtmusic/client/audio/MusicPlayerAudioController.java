@@ -295,6 +295,7 @@ public final class MusicPlayerAudioController {
     // -------------------------------------------------------- Fade-in/out Transition
 
     private static void updateAllSources(long now) {
+        boolean hasActiveLocalPlayback = false;
 
         for (Map.Entry<String, BlockSource> stringBlockSourceEntry : SOURCES.entrySet()) {
             BlockSource source = stringBlockSourceEntry.getValue();
@@ -306,6 +307,10 @@ public final class MusicPlayerAudioController {
 
                 source.player.setVolume(effectiveVolume);
 
+                if (source.playing && source.player.isPlaying() && source.volume > 0.0D && source.fadeTarget > 0.0F) {
+                    hasActiveLocalPlayback = true;
+                }
+
                 if (source.fadeGain <= 0.0F && source.fadeTarget <= 0.0F) {
                     unloadPlayer(source);
                 }
@@ -315,6 +320,8 @@ public final class MusicPlayerAudioController {
                 unloadPlayer(source);
             }
         }
+
+        VanillaMusicController.setSuppressed(hasActiveLocalPlayback);
     }
 
     private static void updateFade(BlockSource source, long now) {
@@ -384,6 +391,7 @@ public final class MusicPlayerAudioController {
 
         if (key.equals(selectedSourceKey)) {
             selectedSourceKey = null;
+            VanillaMusicController.setSuppressed(false);
         }
     }
 
@@ -413,6 +421,7 @@ public final class MusicPlayerAudioController {
         }
 
         selectedSourceKey = null;
+        VanillaMusicController.restore();
     }
 
     private static void resetWorld(World newWorld) {

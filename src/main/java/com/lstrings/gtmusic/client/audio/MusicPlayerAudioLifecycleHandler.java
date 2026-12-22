@@ -13,6 +13,11 @@ public final class MusicPlayerAudioLifecycleHandler {
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            VanillaMusicController.tick();
+            return;
+        }
+
         if (event.phase != TickEvent.Phase.START) {
             return;
         }
