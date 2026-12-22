@@ -33,8 +33,8 @@ public class Textures {
     public static final UITexture BUTTON_VOLUME_DISABLED = createFullImage("BUTTON_VOLUME_DISABLED");
     public static final UITexture BUTTON_PLAYLIST = createFullImage("BUTTON_PLAYLIST");
     public static final UITexture BUTTON_SETTINGS = createFullImage("BUTTON_SETTINGS");
-    public static final UITexture BUTTON_2D = createFullImage("BUTTON_2D");
     public static final UITexture BUTTON_3D = createFullImage("BUTTON_3D");
+    public static final UITexture BUTTON_MUSICFOLDER = createFullImage("BUTTON_MUSICFOLDER");
 
     public static final UITexture PROGRESSBAR = createFullImage("PROGRESSBAR");
     public static final UITexture COVER_EMPTY = createFullImage("COVER_EMPTY");

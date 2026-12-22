@@ -60,7 +60,6 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
 
     private static final float TEXT_SCALE_SMALL = 0.5F;
     private static final float TEXT_SCALE_MEDIUM = 0.75F;
-    private static final float TEXT_SCALE_LARGE = 0.875F;
 
     public MTEMusicPlayerGui(MTEMusicPlayer machine, BasicUIProperties properties) {
         super(machine, properties);
@@ -338,9 +337,7 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .height(77)
                             .padding(1)
                             .background(GTGuiTextures.SLOT_ITEM_STANDARD)
-                            .child(availableList))
-            // .child(createRefreshLibraryButton(syncManager))
-            );
+                            .child(availableList)));
     }
 
     private void registerPlaylistSync(PanelSyncManager syncManager) {
@@ -683,7 +680,9 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             CoverTextures.clear();
             refreshAvailableTrackList();
             refreshSelectedTrackList();
-        }).addTooltip(false, "Refresh Library")
+        }).padding(1)
+            .overlay(Textures.BUTTON_MUSICFOLDER)
+            .addTooltip(false, "Refresh Library")
             .addTooltip(true, "Refreshing...");
     }
 

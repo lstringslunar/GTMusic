@@ -25,6 +25,7 @@ public final class UniversalCodec implements ICodec {
 
     private static final String SEEK_PARAMETER = "gtmusic_seek_ms";
     private static final String MONO_PARAMETER = "gtmusic_mono";
+    private static final String TOKEN_PREFIX = "gtmusic_token=";
 
     private interface CodecFactory {
 
@@ -45,19 +46,16 @@ public final class UniversalCodec implements ICodec {
 
     private ICodec delegate;
     private boolean reverseByteOrder;
-
     private SoundBuffer pendingBuffer;
+    private String adoptedToken;
+    private boolean downmix;
 
-    private static final String TOKEN_PREFIX = "gtmusic_token=";
     private static final Map<String, UniversalCodec> PREPARED = new ConcurrentHashMap<>();
     private static final ExecutorService PREPARER = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "GTMusic-Codec-Preparation");
         thread.setDaemon(true);
         return thread;
     });
-
-    private String adoptedToken;
-    private boolean downmix;
 
     public static CompletableFuture<UniversalCodec> prepare(URL url) {
         return CompletableFuture.supplyAsync(() -> {
