@@ -651,32 +651,20 @@ public class MTEMusicPlayer extends MTEBasicMachine {
             return;
         }
 
-        if (!shuffle) {
-            int next = currentTrackIndex + 1;
-
-            if (next >= playlist.size()) {
-                if (!loop) {
-                    stopPlayback();
-                    return;
-                }
-                next = 0;
-            }
-
-            startTrackAt(next, now);
-            return;
-        }
-
-        if (!loop && currentTrackIndex == playlist.size() - 1) {
+        if (!loop) {
             stopPlayback();
             return;
         }
 
-        int next = currentTrackIndex;
+        if (!shuffle) {
+            int next = (currentTrackIndex + 1) % playlist.size();
+            startTrackAt(next, now);
+            return;
+        }
 
+        int next = currentTrackIndex;
         if (playlist.size() > 1) {
-            while (next == currentTrackIndex) {
-                next = PLAYBACK_RANDOM.nextInt(playlist.size());
-            }
+            next = (currentTrackIndex + 1 + PLAYBACK_RANDOM.nextInt(playlist.size() - 1)) % playlist.size();
         }
 
         startTrackAt(next, now);
