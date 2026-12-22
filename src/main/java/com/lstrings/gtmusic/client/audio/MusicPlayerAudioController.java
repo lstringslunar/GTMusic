@@ -29,6 +29,7 @@ public final class MusicPlayerAudioController {
     private static final long FADE_DURATION_MS = 3000L;
     private static final long STALE_SOURCE_TICKS = 40L;
     private static final long POSITION_CORRECTION_THRESHOLD_MS = 1500L;
+    private static final float MINIMUM_GAIN = 0.25F;
 
     private static final Map<String, BlockSource> SOURCES = new HashMap<>();
 
@@ -275,12 +276,13 @@ public final class MusicPlayerAudioController {
             return;
         }
 
-        // Calculates "rolloff" value to expect volume "gain" at maximum "distance" blocks away
-        float distance = 32F;
-        float gain = 0.25F;
-        float rolloff = (1 / gain - 1) / (distance - 1);
-
         if (source.spatial) {
+            // Calculates "rolloff" value to expect volume "gain" at maximum "distance" blocks away
+            // R = (1 / G - 1) / (D - 1)
+
+            float maxDistance = (float) (source.rangeMax * Math.sqrt(3.0D));
+            float rolloff = (1.0F / MINIMUM_GAIN - 1.0F) / (maxDistance - 1.0F);
+
             source.player.setAttenuation(SoundSystemConfig.ATTENUATION_ROLLOFF, rolloff);
         } else {
             source.player.setAttenuation(SoundSystemConfig.ATTENUATION_NONE, 0F);
@@ -449,6 +451,7 @@ public final class MusicPlayerAudioController {
         int rangeYPositive;
         int rangeZNegative;
         int rangeZPositive;
+        int rangeMax;
 
         String trackHash = "";
         long trackDurationMillis = -1L;
@@ -492,6 +495,7 @@ public final class MusicPlayerAudioController {
             rangeYPositive = machine.getRangeYPositive();
             rangeZNegative = machine.getRangeZNegative();
             rangeZPositive = machine.getRangeZPositive();
+            rangeMax = machine.getMaxRangeOffset();
 
             trackHash = machine.getCurrentTrackHash();
             trackDurationMillis = machine.getCurrentTrackDurationMillis();
