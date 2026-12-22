@@ -6,12 +6,13 @@ import net.minecraftforge.common.config.Configuration;
 
 public class Config {
 
-    public static String greeting = "Hello World";
+    public static float gain = 0.25F;
 
     public static void synchronizeConfiguration(File configFile) {
         Configuration configuration = new Configuration(configFile);
 
-        greeting = configuration.getString("greeting", Configuration.CATEGORY_GENERAL, greeting, "How shall I greet?");
+        gain = configuration
+            .getFloat("gain", Configuration.CATEGORY_GENERAL, gain, 0.1F, 0.9F, "Minimum gain at max range");
 
         if (configuration.hasChanged()) {
             configuration.save();

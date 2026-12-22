@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 
+import com.lstrings.gtmusic.Config;
 import com.lstrings.gtmusic.api.audio.Utils;
 import com.lstrings.gtmusic.common.tileentities.machines.basic.MTEMusicPlayer;
 
@@ -29,7 +30,7 @@ public final class MusicPlayerAudioController {
     private static final long FADE_DURATION_MS = 3000L;
     private static final long STALE_SOURCE_TICKS = 40L;
     private static final long POSITION_CORRECTION_THRESHOLD_MS = 1500L;
-    private static final float MINIMUM_GAIN = 0.25F;
+    // private static final float MINIMUM_GAIN = 0.25F;
 
     private static final Map<String, BlockSource> SOURCES = new HashMap<>();
 
@@ -281,7 +282,7 @@ public final class MusicPlayerAudioController {
             // R = (1 / G - 1) / (D - 1)
 
             float maxDistance = (float) (source.rangeMax * Math.sqrt(3.0D));
-            float rolloff = (1.0F / MINIMUM_GAIN - 1.0F) / (maxDistance - 1.0F);
+            float rolloff = (1.0F / Config.gain - 1.0F) / (maxDistance - 1.0F);
 
             source.player.setAttenuation(SoundSystemConfig.ATTENUATION_ROLLOFF, rolloff);
         } else {
