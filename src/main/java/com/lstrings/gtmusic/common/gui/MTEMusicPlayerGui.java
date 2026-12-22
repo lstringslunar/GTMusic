@@ -311,12 +311,13 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                     .childPadding(2)
                     .child(
                         new ParentWidget<>().fullWidth()
-                            .height(10)
+                            .height(8)
                             .child(
                                 new TextWidget<>("Selected Tracks").fullHeight()
                                     .left(3)
+                                    .bottom(1)
                                     .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.CenterLeft)))
+                                    .textAlign(Alignment.BottomLeft)))
                     .child(
                         new ParentWidget<>().fullWidth()
                             .height(77)
@@ -329,8 +330,9 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                             .child(
                                 new TextWidget<>("Available Tracks").fullHeight()
                                     .left(3)
+                                    .bottom(1)
                                     .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.CenterLeft))
+                                    .textAlign(Alignment.BottomLeft))
                             .child(createSearchTextField()))
                     .child(
                         new ParentWidget<>().fullWidth()
