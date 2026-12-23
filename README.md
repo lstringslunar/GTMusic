@@ -1,37 +1,33 @@
 # GTMusic
 
-**GTMusic** is a GTNH add-on that introduces an in-game GT-styled music player machine.
-
-Play your own music, build playlists, and share a synchronized soundtrack across your Minecraft world.
-The server coordinates playback, while audio files are stored and played locally on each client.
-Players will only hear tracks they have installed locally. No files or audio data are transferred during playback.
+**GTMusic** is a GTNH add-on that introduces GT-styled in-game music players, bringing customizable music playback to your Minecraft world.
 
 Single Blocks:  
 <img width="512" alt="Single Blocks" src="https://github.com/user-attachments/assets/89264dd5-b009-4c6d-a073-2082e7b64cbe" />  
 GUI:  
-<img width="512" alt="image" src="https://github.com/user-attachments/assets/d6697489-3eec-4a53-a5e4-0656166c3822" />  
+<img width="512" alt="image" src="https://github.com/user-attachments/assets/b0e7409d-53a1-42b3-8e09-04a4c326874e" />  
 
 
 ## Features
 
-- **Multiple Audio Formats:** Supports FLAC, MP3 and OGG Vorbis.
-- **Custom Playlists:** Add and remove tracks using the machine GUI.
-- **Playback Controls:** Play, pause, and shuffle tracks.
-- **Spatial Audio:** Toggle 3D sound and configure playback distance.
+- **Synchronized Playback:** Server keeps music synchronized across the world. Audio files are stored and played locally by each client. Players can only hear tracks they have.
+- **Custom Playlists & Playback Controls:** Manage your music library and playback through the machine GUI.
+- **Spatial Audio:** Toggle 3D sound and configure playback distances.
 - **Multiple Tiers:** Available from LV to IV.
+- **Multiple Audio Formats:** Supports FLAC, MP3, and OGG Vorbis.
 
 ## Required Dependencies:
 
-- GT5-Unofficial (GTNH)
+- GT5-Unofficial (latest GTNH)
 - ModularUI 2 (≥2.4.6)
 
 ## Supported Audio Codecs
 
-| Codec  | Extension | Implementation | License | Bundled   |
-|--------|-----------|----------------|---------|------------|
-| FLAC  | `.flac` | jFLAC | LGPL 2.1 | ✓   |
-| MP3  | `.mp3` | JLayer | LGPL 2.1 | ✓ |
-| Ogg Vorbis  | `.ogg` | JOrbis | LGPL 2.1 | ✗  |
+| Codec | Extension | Implementation | License | Bundled |
+|----|----|----|----|----|
+| FLAC | `.flac` | jFLAC | LGPL 2.1 | ✓ |
+| MP3 | `.mp3` | JLayer | LGPL 2.1 | ✓ |
+| Ogg Vorbis | `.ogg` | JOrbis | LGPL 2.1 | ✗ |
 
 ## Music Folder
 
