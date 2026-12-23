@@ -51,3 +51,4 @@ Place your music files inside your Minecraft directory:
     └── metadata*.json            # Automatically merged into metadata.json
 ```
 
+Example Music Pack: [link](https://github.com/lstringslunar/GTMusic/releases/download/0.1.0/example-music-pack.zip)
