@@ -281,7 +281,6 @@ public final class MusicPlayerAudioController {
 
             source.player.setVolume(0.0F);
             source.player.play();
-            // Fade-in is then controlled by updateAllSources().
 
             if (source.player.getState() == AudioPlayer.State.ERROR) {
                 throw new IOException(

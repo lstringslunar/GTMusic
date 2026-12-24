@@ -59,8 +59,8 @@ public class MTEMusicPlayer extends MTEBasicMachine {
     private String currentTrackHash = "";
     private long currentTrackDurationMillis = -1L;
     // currentTrackPositionMillis = playbackPositionMillis + (now - playbackStartedAtMillis)
-    private long playbackStartedAtMillis; // System time when playback started
-    private long playbackPositionMillis; // Track position when playback started
+    private long playbackStartedAtMillis;
+    private long playbackPositionMillis;
     private long playbackGeneration;
 
     public static final int INPUT_SLOTS = 0;
@@ -118,8 +118,6 @@ public class MTEMusicPlayer extends MTEBasicMachine {
 
             return new ITexture[] { casing, frontOverlay };
         }
-
-        // if (sideDirection == facingDirection) // Output
 
         if (sideDirection == ForgeDirection.UP) { // Top
             return new ITexture[] { casing, TextureFactory.of(OVERLAY_TOP_MUSICPLAYER) };
@@ -375,7 +373,6 @@ public class MTEMusicPlayer extends MTEBasicMachine {
         String normalized = hash.trim()
             .toLowerCase(java.util.Locale.ROOT);
 
-        // SHA-256 hashes contain exactly 64 hexadecimal characters.
         if (!normalized.matches("[0-9a-f]{64}")) {
             return null;
         }
@@ -429,7 +426,6 @@ public class MTEMusicPlayer extends MTEBasicMachine {
             }
         }
 
-        // Already the last entry with the same duration: nothing changes.
         if (existingIndex == playlist.size() - 1 && existingIndex >= 0
             && playlist.get(existingIndex)
                 .getDurationMillis() == durationMillis) {
@@ -437,7 +433,6 @@ public class MTEMusicPlayer extends MTEBasicMachine {
         }
 
         if (existingIndex >= 0) {
-            // Moving an existing entry is allowed even when the playlist is full.
             playlist.remove(existingIndex);
         } else if (playlist.size() >= MAX_PLAYLIST_TRACKS) {
             return false;
