@@ -60,18 +60,6 @@ public final class MusicPlayerAudioController {
             resetWorld(world);
         }
 
-        SoundSystem soundSystem = Utils.getSoundSystem();
-
-        if (soundSystem == null) {
-            stopAllSources();
-            return;
-        }
-
-        if (registeredSoundSystem != soundSystem) {
-            stopAllSources();
-            registeredSoundSystem = soundSystem;
-        }
-
         int dimension = world.provider.dimensionId;
         int x = baseTile.getXCoord();
         int y = baseTile.getYCoord();
@@ -82,6 +70,49 @@ public final class MusicPlayerAudioController {
         BlockSource source = SOURCES.computeIfAbsent(key, k -> new BlockSource(k, dimension, x, y, z));
 
         source.update(machine, world.getTotalWorldTime());
+    }
+
+    public static synchronized void clientTick() {
+        if (gamePaused) {
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getMinecraft();
+        World world = minecraft.theWorld;
+        EntityPlayer player = minecraft.thePlayer;
+
+        if (world == null || player == null) {
+            if (registeredWorld != null || registeredSoundSystem != null
+                || selectedSourceKey != null
+                || !SOURCES.isEmpty()) {
+                stopAllSources();
+                SOURCES.clear();
+                registeredWorld = null;
+                registeredSoundSystem = null;
+                selectedSourceKey = null;
+            }
+            return;
+        }
+
+        if (registeredWorld != world) {
+            resetWorld(world);
+        }
+
+        SoundSystem soundSystem = Utils.getSoundSystem();
+
+        if (soundSystem == null) {
+            if (registeredSoundSystem != null) {
+                stopAllSources();
+            }
+
+            registeredSoundSystem = null;
+            return;
+        }
+
+        if (registeredSoundSystem != soundSystem) {
+            stopAllSources();
+            registeredSoundSystem = soundSystem;
+        }
 
         reconcile(world, player, soundSystem);
     }
@@ -93,12 +124,32 @@ public final class MusicPlayerAudioController {
         long worldTick = world.getTotalWorldTime();
         long now = System.currentTimeMillis();
 
-        removeStaleSources(worldTick);
-
         BlockSource closest = null;
         double closestDistanceSquared = Double.MAX_VALUE;
 
-        for (BlockSource source : SOURCES.values()) {
+        Iterator<Map.Entry<String, BlockSource>> iterator = SOURCES.entrySet()
+            .iterator();
+
+        while (iterator.hasNext()) {
+            BlockSource source = iterator.next()
+                .getValue();
+
+            if (worldTick - source.lastSeenTick > STALE_SOURCE_TICKS) {
+                source.fadeTarget = 0.0F;
+
+                if (source.fadeGain <= 0.0F) {
+                    unloadPlayer(source);
+
+                    if (source.key.equals(selectedSourceKey)) {
+                        selectedSourceKey = null;
+                    }
+
+                    iterator.remove();
+                }
+
+                continue;
+            }
+
             if (source.dimension != world.provider.dimensionId || !source.playing
                 || source.trackHash == null
                 || source.trackHash.isEmpty()) {
@@ -307,7 +358,7 @@ public final class MusicPlayerAudioController {
 
                 source.player.setVolume(effectiveVolume);
 
-                if (source.playing && source.player.isPlaying() && source.volume > 0.0D && source.fadeTarget > 0.0F) {
+                if (source.playing && source.player.isPlaying() && source.volume > 0.0D && source.fadeGain > 0.0F) {
                     hasActiveLocalPlayback = true;
                 }
 
@@ -343,26 +394,6 @@ public final class MusicPlayerAudioController {
     }
 
     // -------------------------------------------------------- Cleanup
-
-    private static void removeStaleSources(long currentTick) {
-        Iterator<Map.Entry<String, BlockSource>> iterator = SOURCES.entrySet()
-            .iterator();
-
-        while (iterator.hasNext()) {
-            BlockSource source = iterator.next()
-                .getValue();
-
-            if (currentTick - source.lastSeenTick > STALE_SOURCE_TICKS) {
-                unloadPlayer(source);
-
-                if (source.key.equals(selectedSourceKey)) {
-                    selectedSourceKey = null;
-                }
-
-                iterator.remove();
-            }
-        }
-    }
 
     private static void unloadPlayer(BlockSource source) {
         if (source.player != null) {

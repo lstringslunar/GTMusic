@@ -32,7 +32,7 @@ public class VanillaMusicController {
         }
     }
 
-    public static synchronized void tick() {
+    public static synchronized void clientTick() {
         Minecraft minecraft = Minecraft.getMinecraft();
 
         if (minecraft == null || minecraft.gameSettings == null) {
