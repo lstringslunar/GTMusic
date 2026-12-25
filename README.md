@@ -14,7 +14,7 @@ GUI:
 - **Custom Playlists & Playback Controls:** Manage your music library and playback through the machine GUI.
 - **Spatial Audio:** Toggle 3D sound and configure playback distances.
 - **Multiple Tiers:** Available from LV to IV.
-- **Multiple Audio Formats:** Supports FLAC, MP3, and OGG Vorbis.
+- **Multiple Audio Formats:** Supports FLAC, MP3, Opus, OGG Vorbis, and WAV.
 
 ## Required Dependencies:
 
@@ -24,10 +24,12 @@ GUI:
 ## Supported Audio Codecs
 
 | Codec | Extension | Implementation | License | Bundled |
-|----|----|----|----|----|
-| FLAC | `.flac` | jFLAC | LGPL 2.1 | ✓ |
-| MP3 | `.mp3` | JLayer | LGPL 2.1 | ✓ |
-| Ogg Vorbis | `.ogg` | JOrbis | LGPL 2.1 | ✗ |
+|---|---|---|---|---|
+| FLAC | `*.flac` | jFLAC | See upstream (`LICENSE-jFLAC.md`) | ✓ |
+| MP3 | `*.mp3` | JLayer | LGPL 2.1 | ✓ |
+| Opus | `*.opus` | Concentus + Custom parser | BSD 3-Clause | ✓ |
+| Ogg Vorbis | `*.ogg` | Paulscode CodecJOrbis | See upstream| ✗ |
+| WAV | `*.wav` | Paulscode CodecWav | See upstream | ✗ |
 
 ## Music Folder
 
