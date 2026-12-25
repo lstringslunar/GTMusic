@@ -36,12 +36,14 @@ public final class UniversalCodec implements ICodec {
     private static final Map<String, CodecFactory> CODECS = new HashMap<>();
 
     // GTMusic private extension. Exposed to SoundSystem, does not override existing ones
-    private static final String[] GTMUSIC_EXTENSIONS = { "gtmflac", "gtmmp3", "gtmogg" };
+    private static final String[] GTMUSIC_EXTENSIONS = { "gtmflac", "gtmmp3", "gtmogg", "gtmopus", "gtmwav" };
 
     static {
         registerFormat("flac", FlacCodec::new);
         registerFormat("mp3", Mp3Codec::new);
         registerFormat("ogg", OggVorbisCodec::new);
+        registerFormat("opus", OpusCodec::new);
+        registerFormat("wav", WavCodec::new);
     }
 
     private ICodec delegate;

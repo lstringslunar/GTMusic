@@ -489,6 +489,14 @@ public final class AudioPlayer {
             return name.substring(0, name.length() - 4) + ".gtmogg";
         }
 
+        if (lowerName.endsWith(".opus")) {
+            return name.substring(0, name.length() - 4) + ".gtmopus";
+        }
+
+        if (lowerName.endsWith(".wav")) {
+            return name.substring(0, name.length() - 4) + ".gtmwav";
+        }
+
         return name;
     }
 
