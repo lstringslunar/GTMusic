@@ -52,3 +52,11 @@ Place your music files inside your Minecraft directory:
 ```
 
 Example Music Pack: [link](https://github.com/lstringslunar/GTMusic/releases/download/0.1.0/example-music-pack.zip)
+
+
+## Not Yet Implemented
+
+- [ ] Support more audio formats
+- [ ] Server side audio hosting/streaming
+- [ ] Headphones
+- [ ] Portable music player
