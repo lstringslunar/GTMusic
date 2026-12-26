@@ -15,7 +15,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     version = Tags.VERSION,
     name = "GTMusic",
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:gregtech;" + "required-after:modularui2@[2.4.6-1.7.10,)")
+    dependencies = "required-after:gregtech;" + "required-after:modularui2@[2.3.98-1.7.10,)")
 public class GTMusicMod {
 
     public static final String MODID = "gtmusic";

@@ -18,8 +18,8 @@ GUI:
 
 ## Required Dependencies:
 
-- GT5-Unofficial (latest GTNH)
-- ModularUI 2 (≥2.4.6)
+- GT5-Unofficial (GTNH fork)
+- ModularUI 2 (≥2.3.98)
 
 ## Supported Audio Codecs
 
