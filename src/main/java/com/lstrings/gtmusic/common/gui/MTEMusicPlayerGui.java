@@ -313,11 +313,13 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                         new ParentWidget<>().fullWidth()
                             .height(8)
                             .child(
-                                new TextWidget<>("Selected Tracks").fullHeight()
-                                    .left(3)
-                                    .bottom(1)
-                                    .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.BottomLeft)))
+                                new TextWidget<>(
+                                    IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.selected_tracks"))
+                                        .fullHeight()
+                                        .left(3)
+                                        .bottom(1)
+                                        .scale(TEXT_SCALE_MEDIUM)
+                                        .textAlign(Alignment.BottomLeft)))
                     .child(
                         new ParentWidget<>().fullWidth()
                             .height(77)
@@ -328,11 +330,13 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                         new ParentWidget<>().fullWidth()
                             .height(10)
                             .child(
-                                new TextWidget<>("Available Tracks").fullHeight()
-                                    .left(3)
-                                    .bottom(1)
-                                    .scale(TEXT_SCALE_MEDIUM)
-                                    .textAlign(Alignment.BottomLeft))
+                                new TextWidget<>(
+                                    IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.available_tracks"))
+                                        .fullHeight()
+                                        .left(3)
+                                        .bottom(1)
+                                        .scale(TEXT_SCALE_MEDIUM)
+                                        .textAlign(Alignment.BottomLeft))
                             .child(createSearchTextField()))
                     .child(
                         new ParentWidget<>().fullWidth()
@@ -517,7 +521,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
 
         if (displayIndex == 0) {
             selectedTrackList.child(
-                new TextWidget<>("No tracks selected").height(15)
+                new TextWidget<>(IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.no_selected_tracks"))
+                    .height(15)
                     .scale(TEXT_SCALE_MEDIUM));
         }
     }
@@ -572,7 +577,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
 
         if (tracks.isEmpty()) {
             availableTrackList.child(
-                new TextWidget<>("No local music found").height(15)
+                new TextWidget<>(IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.no_available_tracks"))
+                    .height(15)
                     .scale(TEXT_SCALE_MEDIUM));
             return;
         }
@@ -684,8 +690,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
             refreshSelectedTrackList();
         }).padding(1)
             .overlay(Textures.BUTTON_MUSICFOLDER)
-            .addTooltip(false, "Refresh Library")
-            .addTooltip(true, "Refreshing...");
+            .addTooltip(false, IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.refresh"))
+            .addTooltip(true, IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.refreshing"));
     }
 
     // -------------------------------------------------------- Settings Panel
@@ -707,15 +713,18 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                     .coverChildren()
                     .childPadding(2)
                     .child(
-                        new TextWidget<>("Volume").leftRel(0F)
+                        new TextWidget<>(IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.volume"))
+                            .leftRel(0F)
                             .scale(TEXT_SCALE_MEDIUM))
                     .child(createVolumeSettings())
                     .child(
-                        new TextWidget<>("Range").leftRel(0F)
+                        new TextWidget<>(IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.range"))
+                            .leftRel(0F)
                             .scale(TEXT_SCALE_MEDIUM))
                     .child(createRangeSettings())
                     .child(
-                        new TextWidget<>("Misc.").leftRel(0F)
+                        new TextWidget<>(IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.misc"))
+                            .leftRel(0F)
                             .scale(TEXT_SCALE_MEDIUM))
                     .child(createMiscellaneousSettings(syncManager)));
     }
@@ -765,8 +774,8 @@ public class MTEMusicPlayerGui extends MTEBasicMachineBaseGui<MTEMusicPlayer> {
                 new ToggleButton().padding(1)
                     .overlay(Textures.BUTTON_3D)
                     .value(spatialValue)
-                    .addTooltip(false, "Enable Spatial Sound")
-                    .addTooltip(true, "Disable Spatial Sound"))
+                    .addTooltip(false, IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.enable_spatial"))
+                    .addTooltip(true, IKey.lang("gtmusic.blockmachines.basicmachine.musicplayer.gui.disable_spatial")))
             .child(createRefreshLibraryButton(syncManager));
     }
 

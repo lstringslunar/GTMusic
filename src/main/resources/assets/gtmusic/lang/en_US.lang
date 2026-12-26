@@ -11,3 +11,15 @@ gtmusic.blockmachines.basicmachine.musicplayer.tier.05.name=Advanced Music Playe
 gtmusic.blockmachines.basicmachine.musicplayer.tooltip.description=For those who refuse to settle for music discs.
 gtmusic.blockmachines.basicmachine.musicplayer.tooltip.range=Range: %s%d blocks
 gtmusic.blockmachines.basicmachine.musicplayer.tooltip.cost=Cost: %s%d EU/t per subchunk loaded
+
+gtmusic.blockmachines.basicmachine.musicplayer.gui.selected_tracks=Selected Tracks
+gtmusic.blockmachines.basicmachine.musicplayer.gui.available_tracks=Available Tracks
+gtmusic.blockmachines.basicmachine.musicplayer.gui.no_selected_tracks=No tracks selected
+gtmusic.blockmachines.basicmachine.musicplayer.gui.no_available_tracks=No local music found
+gtmusic.blockmachines.basicmachine.musicplayer.gui.volume=Volume
+gtmusic.blockmachines.basicmachine.musicplayer.gui.range=Range
+gtmusic.blockmachines.basicmachine.musicplayer.gui.misc=Misc.
+gtmusic.blockmachines.basicmachine.musicplayer.gui.enable_spatial=Enable Spatial Sound
+gtmusic.blockmachines.basicmachine.musicplayer.gui.disable_spatial=Disable Spatial Sound
+gtmusic.blockmachines.basicmachine.musicplayer.gui.refresh=Refresh Library
+gtmusic.blockmachines.basicmachine.musicplayer.gui.refreshing=Refreshing...
