@@ -1,3 +1,8 @@
+gtmusic.config.gain=Rolloff Gain
+gtmusic.config.gain.tooltip=Controls how much the volume decreases as the player moves farther away.\nThis value defines the volume multiplier at the maximum audible distance.\nA value of 1.0 means no volume reduction.
+gtmusic.config.fade_duration_ms=Fade Duration
+gtmusic.config.fade_duration_ms.tooltip=Controls the duration, in milliseconds, of the transition between audio tracks.
+
 gtmusic.blockmachines.basicmachine.musicplayer.tier.01.name=Basic Music Player
 gtmusic.blockmachines.basicmachine.musicplayer.tier.02.name=Advanced Music Player
 gtmusic.blockmachines.basicmachine.musicplayer.tier.03.name=Advanced Music Player II

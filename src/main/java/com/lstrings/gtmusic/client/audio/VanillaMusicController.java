@@ -9,6 +9,8 @@ import net.minecraft.client.audio.SoundManager;
 import net.minecraft.client.audio.SoundPoolEntry;
 import net.minecraft.util.ResourceLocation;
 
+import com.lstrings.gtmusic.GTMusicConfig;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import paulscode.sound.SoundSystem;
@@ -16,7 +18,7 @@ import paulscode.sound.SoundSystem;
 @SideOnly(Side.CLIENT)
 public class VanillaMusicController {
 
-    private static final long FADE_DURATION_MS = 5000L;
+    // private static final long FADE_DURATION_MS = 5000L;
     private static final float SUPPRESSED_GAIN = 0.0F;
 
     private static boolean suppressed;
@@ -54,7 +56,7 @@ public class VanillaMusicController {
         lastUpdateMillis = now;
 
         float targetGain = suppressed ? SUPPRESSED_GAIN : 1.0F;
-        float step = Math.min(1.0F, elapsed / (float) FADE_DURATION_MS);
+        float step = Math.min(1.0F, elapsed / (float) GTMusicConfig.fade_duration_ms);
 
         if (currentGain < targetGain) {
             currentGain = Math.min(targetGain, currentGain + step);

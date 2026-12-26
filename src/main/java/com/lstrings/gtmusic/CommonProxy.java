@@ -2,6 +2,8 @@ package com.lstrings.gtmusic;
 
 import static com.lstrings.gtmusic.GTMusicMod.GTMUSIC_LOG;
 
+import com.gtnewhorizon.gtnhlib.config.ConfigException;
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.lstrings.gtmusic.registries.MetaTileEntitiesRegistry;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -14,7 +16,11 @@ public class CommonProxy {
     // preInit "Run before anything else. Read your config, create blocks, items, etc, and register them with the
     // GameRegistry." (Remove if not needed)
     public void preInit(FMLPreInitializationEvent event) {
-        Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
+        try {
+            ConfigurationManager.registerConfig(GTMusicConfig.class);
+        } catch (ConfigException e) {
+            throw new RuntimeException(e);
+        }
 
         new MetaTileEntitiesRegistry().run();
 
