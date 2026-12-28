@@ -62,3 +62,5 @@ Example Music Pack: [link](https://github.com/lstringslunar/GTMusic/releases/dow
 - [ ] Server side audio hosting/streaming
 - [ ] Headphones
 - [ ] Portable music player
+- [ ] Range Projection
+- [ ] Source Priority
