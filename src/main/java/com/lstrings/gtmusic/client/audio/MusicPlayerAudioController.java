@@ -189,7 +189,7 @@ public final class MusicPlayerAudioController {
             ensurePlayback(closest, soundSystem);
         }
 
-        updateAllSources(now);
+        updateAllSources(now, world, player);
     }
 
     private static boolean isInsideRange(BlockSource source, EntityPlayer player) {
@@ -344,13 +344,13 @@ public final class MusicPlayerAudioController {
 
     // -------------------------------------------------------- Fade-in/out Transition
 
-    private static void updateAllSources(long now) {
+    private static void updateAllSources(long now, World world, EntityPlayer player) {
         boolean hasActiveLocalPlayback = false;
 
         for (Map.Entry<String, BlockSource> stringBlockSourceEntry : SOURCES.entrySet()) {
             BlockSource source = stringBlockSourceEntry.getValue();
 
-            updateFade(source, now);
+            updateFade(source, now, world, player);
 
             if (source.player != null) {
                 float effectiveVolume = (float) source.volume * source.fadeGain;
@@ -374,7 +374,7 @@ public final class MusicPlayerAudioController {
         VanillaMusicController.setSuppressed(hasActiveLocalPlayback);
     }
 
-    private static void updateFade(BlockSource source, long now) {
+    private static void updateFade(BlockSource source, long now, World world, EntityPlayer player) {
         if (source.lastFadeUpdateMillis == 0L) {
             source.lastFadeUpdateMillis = now;
             return;
@@ -383,13 +383,83 @@ public final class MusicPlayerAudioController {
         long elapsed = Math.max(0L, now - source.lastFadeUpdateMillis);
         source.lastFadeUpdateMillis = now;
 
-        float step = Math.min(1.0F, elapsed / (float) GTMusicConfig.fade_duration_ms);
+        if (source.fadeGain == source.fadeTarget) {
+            source.fadeOutDurationMillis = -1L;
+            return;
+        }
+
+        long durationMillis;
+
+        if (source.fadeGain < source.fadeTarget) {
+            // Fade-in always uses the normal fade duration.
+            source.fadeOutDurationMillis = -1L;
+            durationMillis = Math.max(0L, GTMusicConfig.fade_duration_ms);
+        } else {
+            // Fade-out becomes faster as the player moves farther away.
+            long requestedDuration = getFadeOutDurationMillis(source, world, player);
+
+            // Once accelerated, do not slow the same fade-out down again.
+            if (source.fadeOutDurationMillis < 0L || requestedDuration < source.fadeOutDurationMillis) {
+                source.fadeOutDurationMillis = requestedDuration;
+            }
+
+            durationMillis = source.fadeOutDurationMillis;
+        }
+
+        if (durationMillis <= 0L) {
+            source.fadeGain = source.fadeTarget;
+            return;
+        }
+
+        float step = Math.min(1.0F, elapsed / (float) durationMillis);
 
         if (source.fadeGain < source.fadeTarget) {
             source.fadeGain = Math.min(source.fadeTarget, source.fadeGain + step);
-        } else if (source.fadeGain > source.fadeTarget) {
+        } else {
             source.fadeGain = Math.max(source.fadeTarget, source.fadeGain - step);
         }
+    }
+
+    private static long getFadeOutDurationMillis(BlockSource source, World world, EntityPlayer player) {
+        long normalDuration = Math.max(0L, GTMusicConfig.fade_duration_ms);
+        long fastDuration = Math.min(normalDuration, Math.max(0L, GTMusicConfig.fast_fade_duration_ms));
+
+        // Distance cannot be meaningfully compared across dimensions.
+        if (source.dimension != world.provider.dimensionId) {
+            return fastDuration;
+        }
+
+        double distance = getDistanceOutsideRange(source, player);
+        int extraDistance = Math.max(0, GTMusicConfig.fast_fade_range);
+
+        double interpolation;
+
+        if (distance <= 0.0D) {
+            interpolation = 0.0D;
+        } else if (extraDistance == 0) {
+            interpolation = 1.0D;
+        } else {
+            interpolation = Math.min(1.0D, distance / extraDistance);
+        }
+
+        return Math.round(normalDuration + (fastDuration - normalDuration) * interpolation);
+    }
+
+    private static double getDistanceOutsideRange(BlockSource source, EntityPlayer player) {
+        double relativeX = player.posX - (source.x + 0.5D);
+        double relativeY = player.posY - (source.y + 0.5D);
+        double relativeZ = player.posZ - (source.z + 0.5D);
+
+        double distanceX = Math
+            .max(0.0D, Math.max(-source.rangeXNegative - relativeX, relativeX - source.rangeXPositive));
+
+        double distanceY = Math
+            .max(0.0D, Math.max(-source.rangeYNegative - relativeY, relativeY - source.rangeYPositive));
+
+        double distanceZ = Math
+            .max(0.0D, Math.max(-source.rangeZNegative - relativeZ, relativeZ - source.rangeZPositive));
+
+        return Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ);
     }
 
     // -------------------------------------------------------- Cleanup
@@ -511,6 +581,7 @@ public final class MusicPlayerAudioController {
         float fadeTarget;
 
         long lastFadeUpdateMillis;
+        long fadeOutDurationMillis = -1L;
 
         BlockSource(String key, int dimension, int x, int y, int z) {
 
